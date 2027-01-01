@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "42calc",
+  "name": "Deep Thought",
   "version": "1.0.0",
   "description": "Turns \"answer to life the universe and everything\" into 42 in online calculators.",
   "author": "GIAMAT13",
