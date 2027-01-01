@@ -41,6 +41,8 @@ for (const [input, want] of [
     'התשובה, לחיים, ליקום, ולכל, השאר', 'התשובה לחיים, היקום, וכל היתר', 'תשובה לחיים, ליקום, והכול', 'התשובה לחיים; ליקום ו, לכל דבר',
     'the answer, to, life, the, universe, and, everything',
   ].map(phrase => [phrase + ' +1', '42 +1']),
+  ['Answer to the Ultimate Question of Life, the Universe, and Everything +1', '42 +1'],
+  ['AnswertotheUltimateQuestionofLife,theUniverse,\\ \\operatorname{and}\\ Everything+1', '42+1'],
   ['answer to life', 'answer to life'],
   ['answer the phone, life is universal', 'answer the phone, life is universal'],
 ]) assert.strictEqual(swap(input), want, input);

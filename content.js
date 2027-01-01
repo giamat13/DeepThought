@@ -9,7 +9,7 @@ const typo = w => '(?:' + [w, ...[...w].flatMap((c, i) => [
 // One entry per language, as the words in order; anything in S may separate them.
 const LANGUAGES = [
   ['(?:the' + S + ')?(?:ultimate' + S + ')?' + typo('answer'), '(?:to|of|2)',
-    '(?:the' + S + ')?(?:meaning' + S + 'of' + S + ')?' + typo('life'), '(?:the' + S + ')?' + typo('universe'),
+    '(?:the' + S + ')?(?:(?:ultimate|great)' + S + ')?(?:' + typo('question') + S + '(?:of|about|on)' + S + ')?(?:meaning' + S + 'of' + S + ')?' + typo('life'), '(?:the' + S + ')?' + typo('universe'),
     '(?:\\\\operatorname\\{and\\}|and|adn|nad|an|&|n)', typo('every') + S + typo('thing')],
   // Hebrew
   ['ה?תשובה', '(?:לשאלה' + S + '(?:הגדולה' + S + ')?(?:על|של)' + S + ')?(?:על' + S + '|של' + S + '|ל)?ה?חיים',
