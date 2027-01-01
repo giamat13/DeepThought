@@ -10,6 +10,8 @@ answertolifetheuniverseandeverything              →  42
 
 Spaces, hyphens, underscores, commas, capital letters, a leading "the" / "ultimate", one typo per word and copied LaTeX (`\\ `, `\\operatorname{and}`) don't matter.
 
+Also in Hebrew, Arabic, Spanish, French, German, Italian, Portuguese and Russian, for example `התשובה לחיים, ליקום ולכל השאר` or `la respuesta a la vida, el universo y todo`. Typo tolerance is English only.
+
 ## Install
 
 1. Download or clone this repository.
@@ -21,6 +23,7 @@ Spaces, hyphens, underscores, commas, capital letters, a leading "the" / "ultima
 
 - Text fields: you keep seeing the words, and the page reads `42`.
 - Math editors (such as Desmos and Symbolab): the editor holds `42`, and the words are drawn over it.
+- GeoGebra: its input is drawn as graphics, so the words are replaced by a visible `42`.
 - Button calculators with no text field: typing the phrase sends the keys `4` and `2`.
 
 ## Good to know
