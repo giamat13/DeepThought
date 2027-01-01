@@ -156,11 +156,14 @@ function type(el, text) {
 // It rebuilds its spans whenever it likes (a space is enough), so the paint is reapplied on every change.
 const masks = new WeakMap(); // math field -> [{four, words, at, total}]
 const digit = s => s?.tagName === 'SPAN' && !s.firstElementChild && /^\d$/.test(s.textContent);
+// The neighbor of a span, looking past the editor's cursor.
+const beside = (s, side = 'nextElementSibling') =>
+  s[side]?.matches('[class*="mq-cursor"]') ? s[side][side] : s[side];
 // The "4" span of every 42 that stands on its own.
 const pairs = field => [...field.querySelectorAll('span')].filter(four => {
-  const two = four.nextElementSibling;
+  const two = beside(four);
   return digit(four) && digit(two) && four.textContent + two.textContent === '42' &&
-    !digit(four.previousElementSibling) && !digit(two.nextElementSibling);
+    !digit(beside(four, 'previousElementSibling')) && !digit(beside(two));
 });
 
 // The text before a span, to find "the same 42" again.
@@ -187,7 +190,7 @@ function paint(field) {
     return true;
   });
   masks.set(field, kept);
-  const wanted = new Map(kept.flatMap(({ four, words }) => [[four, words], [four.nextElementSibling, '']]));
+  const wanted = new Map(kept.flatMap(({ four, words }) => [[four, words], [beside(four), '']]));
   for (const span of field.querySelectorAll('[data-deep-thought]')) {
     if (!wanted.has(span)) span.removeAttribute('data-deep-thought');
   }
@@ -249,9 +252,24 @@ function editWords(e) {
   type(el, shorter);
 }
 
+// The painted words are one unit: an arrow never stops between the hidden "4" and "2".
+function skipWords(e) {
+  const code = { ArrowLeft: 37, ArrowRight: 39 }[e.key];
+  if (!code || e.shiftKey) return;
+  const el = target(e);
+  const cursor = mathField(el)?.querySelector('[class*="mq-cursor"]');
+  const near = code === 37 ? cursor?.previousElementSibling : cursor?.nextElementSibling;
+  if (!near?.hasAttribute('data-deep-thought')) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  press(el, e.key, code);
+  press(el, e.key, code);
+}
+
 addEventListener('keydown', e => {
   if (!e.isTrusted || e.metaKey || ((e.ctrlKey || e.altKey) && !e.getModifierState('AltGraph'))) return;
   editWords(e);
+  skipWords(e);
   if (e.defaultPrevented) return;
   if (e.key === 'Backspace') return void typed.pop();
   if (['Shift', 'CapsLock', 'AltGraph', 'Dead'].includes(e.key)) return;
