@@ -2,7 +2,7 @@
 
 A Chrome extension that turns **"answer to life the universe and everything"** into **42** as you type, so calculators can do math with it.
 
-**Website and download:** https://giamat13.github.io/42calc/
+**Website and download:** https://deepthought.giamat13.com/
 
 ```
 answer to life the universe and everything +1     →  42 +1      (= 43)

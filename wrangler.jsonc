@@ -1,0 +1,6 @@
+{
+  "name": "deepthought",
+  "compatibility_date": "2026-12-31",
+  "assets": { "directory": "./" },
+  "routes": [{ "pattern": "deepthought.giamat13.com", "custom_domain": true }]
+}

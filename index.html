@@ -8,6 +8,18 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23fff'/><ellipse cx='32' cy='32' rx='29' ry='24' fill='none' stroke='%23d7263d' stroke-width='4' transform='rotate(-8 32 32)'/><text x='32' y='43' font-size='30' font-family='Georgia,serif' text-anchor='middle' fill='%2314213d'>42</text></svg>">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700&family=Rubik:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap">
 <script src="content.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FNMVZ5F0DQ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-FNMVZ5F0DQ');
+  // What people press. The typed text is never sent.
+  addEventListener('click', e => {
+    const el = e.target.closest('a, button, textarea');
+    if (el) gtag('event', 'press', { target: el.id || el.getAttribute('href') });
+  }, true);
+</script>
 <style>
   :root { --paper:#fbfdff; --grid:#dbe8f8; --ink:#14213d; --blue:#2346c8; --red:#d7263d; --mark:#ffe45c;
     --serif:"STIX Two Text","Frank Ruhl Libre",serif; --cell:28px; }
@@ -71,7 +83,7 @@
 
   <p class="hint" id="hint" lang="en">This line is live, so change it. The words stay as you wrote them, and the math is done with <mark>42</mark>.</p>
   <p class="hint" lang="he">השורה הזאת חיה, אפשר לשנות אותה. המילים נשארות כמו שכתבתם, והחישוב נעשה עם <mark>42</mark>.</p>
-  <a class="button" href="https://github.com/GIAMAT13/42calc/archive/refs/heads/main.zip">
+  <a class="button" id="download" href="https://github.com/GIAMAT13/DeepThought/archive/refs/heads/main.zip">
     <span lang="en">Download for Chrome</span><span lang="he">הורדה לכרום</span>
   </a>
 
@@ -79,13 +91,13 @@
   <ol lang="en">
     <li>Download the ZIP file and extract it.</li>
     <li>Open <code>chrome://extensions</code> and turn on <b>Developer mode</b>.</li>
-    <li>Click <b>Load unpacked</b> and choose the extracted folder, <code>42calc-main</code>.</li>
+    <li>Click <b>Load unpacked</b> and choose the extracted folder, <code>DeepThought-main</code>.</li>
     <li>Reload any tab that was already open.</li>
   </ol>
   <ol lang="he">
     <li>מורידים את קובץ ה-ZIP ומחלצים אותו.</li>
     <li>פותחים את <code>chrome://extensions</code> ומדליקים <b>Developer mode</b> (מצב מפתח).</li>
-    <li>לוחצים על <b>Load unpacked</b> ובוחרים את התיקייה שחולצה, <code>42calc-main</code>.</li>
+    <li>לוחצים על <b>Load unpacked</b> ובוחרים את התיקייה שחולצה, <code>DeepThought-main</code>.</li>
     <li>מרעננים לשוניות שכבר היו פתוחות.</li>
   </ol>
 
@@ -104,9 +116,9 @@
   </table>
 
   <footer>
-    <span lang="en">Nothing is stored or sent anywhere. The code is open (MIT) on</span>
-    <span lang="he">שום דבר לא נשמר ולא נשלח. הקוד פתוח (MIT) ב-</span>
-    <a href="https://github.com/GIAMAT13/42calc">GitHub</a>
+    <span lang="en">The extension stores and sends nothing. This website uses Google Analytics. The code is open (MIT) on</span>
+    <span lang="he">התוסף לא שומר ולא שולח כלום. באתר הזה יש Google Analytics. הקוד פתוח (MIT) ב-</span>
+    <a href="https://github.com/GIAMAT13/DeepThought">GitHub</a>
   </footer>
 </main>
 <script>
