@@ -327,7 +327,11 @@ function replaceHidden(el) {
     if (el.closest?.('.scrollableTextBox')) {
       for (let i = hit.start; i < text.length; i++) press(el, 'Backspace', 8);
     }
-    // Number inputs and button calculators never received the letters.
+    // Number inputs and button calculators never received the letters, but a button calculator did take
+    // the digits and operators typed while we were waiting: erase those, they are typed again after the 42.
+    else if (!editable(el)) {
+      for (const _ of tail.match(/[\d.+\-*\/%]/g) ?? []) press(el, 'Backspace', 8);
+    }
     type(el, hit.value + tail);
   }
   busy = false;
