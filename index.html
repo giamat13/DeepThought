@@ -17,7 +17,7 @@
   // What people press. The typed text is never sent.
   addEventListener('click', e => {
     const el = e.target.closest('a, button, textarea');
-    if (el) gtag('event', 'press', { target: el.id || el.getAttribute('href') });
+    if (el) gtag('event', 'press_' + (el.id || 'github'));
   }, true);
 </script>
 <style>
