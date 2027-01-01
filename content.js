@@ -198,6 +198,10 @@ function paint(field) {
     const at = words.length - caret;
     return [[four, caret ? words.slice(0, at) + '\u2758' + words.slice(at) : words], [beside(four), '']];
   }));
+  for (const { four } of kept) { // words right after words: hide the "·" between them
+    const dot = beside(four, 'previousElementSibling');
+    if (dot?.textContent === '·' && kept.some(m => beside(beside(m.four)) === dot)) wanted.set(dot, '');
+  }
   for (const span of field.querySelectorAll('[data-deep-thought]')) {
     if (!wanted.has(span)) span.removeAttribute('data-deep-thought');
   }
@@ -215,9 +219,17 @@ function leftOf(el) {
   return cursor ? prefix(field, cursor) : snapshot(el) ?? '';
 }
 
+// Types text into a math editor, every phrase in it as a painted 42.
+function insert(el, text) {
+  for (let hit; (hit = find(text)); text = text.slice(hit.end)) {
+    type(el, text.slice(0, hit.start));
+    typeMasked(el, answerFor(leftOf(el)), hit.words);
+  }
+  type(el, text);
+}
+
 function typeMasked(el, value, words) {
   const field = mathField(el);
-  const before = new Set(field && pairs(field));
   type(el, value);
   if (!field) return;
   if (!document.getElementById('deep-thought-css')) {
@@ -232,7 +244,8 @@ function typeMasked(el, value, words) {
     new MutationObserver(() => paint(field)).observe(field, { subtree: true, childList: true, characterData: true });
   }
   const all = pairs(field);
-  const four = all.find(p => !before.has(p));
+  // Not "a span we haven't seen": editors rebuild them all. The new 42 is the one just left of the cursor.
+  const four = all.find(p => beside(p).nextElementSibling?.matches('[class*="mq-cursor"]'));
   if (!four) return;
   words = words.replace(/\\operatorname\{(\w+)\}/g, ' $1').replace(/\\ ?/g, ' ');
   masks.get(field).push({ four, words, caret: 0, at: all.indexOf(four), total: all.length, before: prefix(field, four) });
@@ -310,7 +323,7 @@ addEventListener('keydown', e => {
   if (e.key.length !== 1) return void (typed = []);
   if (el.type === 'password') return void (typed = []);
   typed.push({ key: e.key, snap: snapshot(el) });
-  if (typed.length > 120) typed.shift();
+  if (typed.length > 400) typed.shift(); // room for a few phrases in one go
   // Wait for a pause, so "everythin" isn't taken as a typo while the "g" is still coming.
   timer = setTimeout(() => replaceHidden(el), 600);
 }, true);
@@ -325,15 +338,14 @@ function replaceHidden(el) {
   // The words are in a normal field: nothing to do, the value getter handles it.
   // Same if the site already rewrote the field with the 42 it read (but GeoGebra's field is not what you see).
   if (snap === undefined && editable(el) &&
-    (find(shown(el)) || (!el.closest?.('.scrollableTextBox') && shown(el).endsWith(hit.value + tail)))) return;
+    (find(shown(el)) || (!el.closest?.('.scrollableTextBox') && shown(el).endsWith(swap(hit.value + tail))))) return;
   busy = true;
   if (snap !== undefined) {
     // Editors don't delete one character per key ("and" becomes an operator): erase until the old text is back.
     for (let i = 0; i < (text.length - hit.start) * 2 && snapshot(el) !== snap && snapshot(el).length >= snap.length; i++) {
       press(el, 'Backspace', 8);
     }
-    typeMasked(el, answerFor(leftOf(el)), hit.words);
-    type(el, tail);
+    insert(el, text.slice(hit.start));
   } else {
     // GeoGebra draws its own input (no words can be painted on it): erase them and leave a visible 42.
     if (el.closest?.('.scrollableTextBox')) {
@@ -344,7 +356,7 @@ function replaceHidden(el) {
     else if (!editable(el)) {
       for (const _ of tail.match(/[\d.+\-*\/%]/g) ?? []) press(el, 'Backspace', 8);
     }
-    type(el, hit.value + tail);
+    type(el, swap(hit.value + tail));
   }
   busy = false;
 }
@@ -357,11 +369,7 @@ addEventListener('paste', e => {
   e.preventDefault();
   e.stopImmediatePropagation();
   busy = true;
-  for (let hit; (hit = find(text)); text = text.slice(hit.end)) {
-    type(el, text.slice(0, hit.start));
-    typeMasked(el, answerFor(leftOf(el)), hit.words);
-  }
-  type(el, text);
+  insert(el, text);
   busy = false;
 }, true);
 
