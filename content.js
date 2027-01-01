@@ -114,8 +114,32 @@ function typeMasked(el, value, words) {
   paint(field);
 }
 
+// Backspace right after painted words removes one letter of the words, not the hidden "2".
+function backspaceWords(e) {
+  const el = target(e);
+  const field = mathField(el);
+  const two = field?.querySelector('[class*="mq-cursor"]')?.previousElementSibling;
+  if (two?.getAttribute('data-deep-thought') !== '') return;
+  const four = two.previousElementSibling;
+  const index = [...field.querySelectorAll('[data-deep-thought]:not([data-deep-thought=""])')].indexOf(four);
+  const words = masks.get(field);
+  const shorter = words[index]?.slice(0, -1);
+  if (shorter === undefined) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (find(shorter)?.end === shorter.length) { // still close enough to be 42
+    words[index] = shorter;
+    return paint(field);
+  }
+  words.splice(index, 1);
+  press(el, 'Backspace', 8);
+  press(el, 'Backspace', 8);
+  type(el, shorter);
+}
+
 addEventListener('keydown', e => {
   if (!e.isTrusted || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Backspace') backspaceWords(e);
   if (e.key === 'Backspace') return void typed.pop();
   if (e.key === 'Shift' || e.key === 'CapsLock') return;
   const el = target(e);
