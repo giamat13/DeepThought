@@ -190,7 +190,11 @@ function paint(field) {
     return true;
   });
   masks.set(field, kept);
-  const wanted = new Map(kept.flatMap(({ four, words }) => [[four, words], [beside(four), '']]));
+  field.toggleAttribute('data-deep-caret', kept.some(mask => mask.caret));
+  const wanted = new Map(kept.flatMap(({ four, words, caret }) => {
+    const at = words.length - caret;
+    return [[four, caret ? words.slice(0, at) + '\u2758' + words.slice(at) : words], [beside(four), '']];
+  }));
   for (const span of field.querySelectorAll('[data-deep-thought]')) {
     if (!wanted.has(span)) span.removeAttribute('data-deep-thought');
   }
@@ -210,7 +214,8 @@ function typeMasked(el, value, words) {
     const style = document.head.appendChild(document.createElement('style'));
     style.id = 'deep-thought-css';
     style.textContent = '[data-deep-thought]{font-size:0!important}' +
-      '[data-deep-thought]::after{content:attr(data-deep-thought);font-size:var(--deep-thought-size);white-space:pre}';
+      '[data-deep-thought]::after{content:attr(data-deep-thought);font-size:var(--deep-thought-size);white-space:pre}' +
+      '[data-deep-caret] [class*="mq-cursor"]{visibility:hidden!important}';
   }
   if (!masks.has(field)) {
     masks.set(field, []);
@@ -220,56 +225,72 @@ function typeMasked(el, value, words) {
   const four = all.find(p => !before.has(p));
   if (!four) return;
   words = words.replace(/\\operatorname\{(\w+)\}/g, ' $1').replace(/\\ ?/g, ' ');
-  masks.get(field).push({ four, words, at: all.indexOf(four), total: all.length, before: prefix(field, four) });
+  masks.get(field).push({ four, words, caret: 0, at: all.indexOf(four), total: all.length, before: prefix(field, four) });
   paint(field);
 }
 
-// Backspace right after painted words removes one letter of the words, not the hidden "2".
-// Typing a deleted letter again puts it back.
+// The editor holds only 42, so inside the painted words the caret is painted too (mask.caret = letters from the end)
+// while the real cursor waits right after the 42. At the very end Backspace removes a letter, not the hidden "2",
+// and typing a deleted letter again puts it back.
 function editWords(e) {
   const el = target(e);
   const field = mathField(el);
-  const two = field?.querySelector('[class*="mq-cursor"]')?.previousElementSibling;
-  if (two?.getAttribute('data-deep-thought') !== '') return;
+  const cursor = field?.querySelector('[class*="mq-cursor"]');
+  if (!cursor) return;
   const list = masks.get(field) ?? [];
-  const mask = list.find(m => m.four === two.previousElementSibling);
-  if (!mask || (e.key !== 'Backspace' && e.key !== mask.deleted?.at(-1))) return;
-  const shorter = mask.words.slice(0, -1);
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  if (e.key !== 'Backspace') {
-    mask.words += mask.deleted.pop();
+  const arrow = !e.shiftKey && { ArrowLeft: 37, ArrowRight: 39 }[e.key];
+  const eat = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  const twice = (key, code) => { press(el, key, code); press(el, key, code); };
+  const two = cursor.previousElementSibling;
+  const mask = list.find(m => m.caret) ??
+    (two?.getAttribute('data-deep-thought') === '' ? list.find(m => m.four === two.previousElementSibling) : null);
+  if (!mask) {
+    const ahead = arrow === 39 && list.find(m => m.four === cursor.nextElementSibling);
+    if (!ahead) return;
+    eat(); // entering from the left: the real cursor goes behind the 42
+    twice('ArrowRight', 39);
+    ahead.caret = ahead.words.length - 1;
     return paint(field);
   }
-  if (find(shorter)?.end === shorter.length) { // still close enough to be 42
-    (mask.deleted ??= []).push(mask.words.at(-1));
-    mask.words = shorter;
+  const caret = mask.caret ?? 0;
+  const at = mask.words.length - caret;
+  let words = mask.words;
+  let next = caret;
+  if (arrow === 37) next++;
+  else if (arrow === 39 && caret) next--;
+  else if (e.key === 'Backspace') words = words.slice(0, at - 1) + words.slice(at);
+  else if (e.key === 'Delete' && caret) [words, next] = [words.slice(0, at) + words.slice(at + 1), caret - 1];
+  else if (e.key.length === 1 && caret) words = words.slice(0, at) + e.key + words.slice(at);
+  else if (e.key === mask.deleted?.at(-1)) words += mask.deleted.pop();
+  else {
+    if (caret && !['Shift', 'CapsLock', 'AltGraph', 'Dead'].includes(e.key)) {
+      mask.caret = 0;
+      paint(field);
+    }
+    return;
+  }
+  eat();
+  if (next > caret && next === words.length) { // left of the first letter: out of the words
+    mask.caret = 0;
+    twice('ArrowLeft', 37);
+    return paint(field);
+  }
+  const hit = find(words);
+  if (hit?.start === 0 && hit.end === words.length) { // still close enough to be 42
+    if (!caret && e.key === 'Backspace') (mask.deleted ??= []).push(mask.words.at(-1));
+    mask.words = words;
+    mask.caret = next;
     return paint(field);
   }
   list.splice(list.indexOf(mask), 1);
-  press(el, 'Backspace', 8);
-  press(el, 'Backspace', 8);
-  type(el, shorter);
-}
-
-// The painted words are one unit: an arrow never stops between the hidden "4" and "2".
-function skipWords(e) {
-  const code = { ArrowLeft: 37, ArrowRight: 39 }[e.key];
-  if (!code || e.shiftKey) return;
-  const el = target(e);
-  const cursor = mathField(el)?.querySelector('[class*="mq-cursor"]');
-  const near = code === 37 ? cursor?.previousElementSibling : cursor?.nextElementSibling;
-  if (!near?.hasAttribute('data-deep-thought')) return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  press(el, e.key, code);
-  press(el, e.key, code);
+  paint(field);
+  twice('Backspace', 8);
+  type(el, words);
 }
 
 addEventListener('keydown', e => {
   if (!e.isTrusted || e.metaKey || ((e.ctrlKey || e.altKey) && !e.getModifierState('AltGraph'))) return;
   editWords(e);
-  skipWords(e);
   if (e.defaultPrevented) return;
   if (e.key === 'Backspace') return void typed.pop();
   if (['Shift', 'CapsLock', 'AltGraph', 'Dead'].includes(e.key)) return;
@@ -328,5 +349,11 @@ addEventListener('paste', e => {
   busy = false;
 }, true);
 
-addEventListener('mousedown', () => (typed = []), true);
+addEventListener('mousedown', () => {
+  typed = [];
+  for (const field of document.querySelectorAll('[data-deep-caret]')) {
+    for (const mask of masks.get(field)) mask.caret = 0;
+    paint(field);
+  }
+}, true);
 })();
