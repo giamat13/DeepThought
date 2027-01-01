@@ -8,7 +8,7 @@ answer to life the universe and everything = 2x   →  42 = 2x    (x = 21)
 answertolifetheuniverseandeverything              →  42
 ```
 
-Spaces, hyphens, underscores, commas, capital letters and a leading "the" / "ultimate" don't matter.
+Spaces, hyphens, underscores, commas, capital letters, a leading "the" / "ultimate", one typo per word and copied LaTeX (`\\ `, `\\operatorname{and}`) don't matter.
 
 ## Install
 
@@ -19,8 +19,8 @@ Spaces, hyphens, underscores, commas, capital letters and a leading "the" / "ult
 
 ## How it works
 
-- Text fields: the phrase is replaced in place.
-- Math editors (such as Desmos and Symbolab): typed keys are tracked, the phrase is erased and `42` is typed.
+- Text fields: you keep seeing the words, and the page reads `42`.
+- Math editors (such as Desmos and Symbolab): the editor holds `42`, and the words are drawn over it.
 - Button calculators with no text field: typing the phrase sends the keys `4` and `2`.
 
 ## Good to know
