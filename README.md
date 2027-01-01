@@ -28,6 +28,8 @@ It also understands Afrikaans, Albanian, Arabic, Belarusian, Bengali, Bulgarian,
 - GeoGebra: its input is drawn as graphics, so the words are replaced by a visible `42`.
 - Button calculators with no text field: typing the phrase sends the keys `4` and `2`.
 
+Checked with: Desmos (scientific, graphing, four-function), GeoGebra, Wolfram|Alpha, MathPapa, Instacalc and online-calculator.com. Not working yet: QuickMath loses the 42, and Calculator.net reads the letters as function keys.
+
 ## Good to know
 
 - It runs on **every website**, so the phrase also becomes 42 in chats, emails and search boxes.

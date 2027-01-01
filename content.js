@@ -119,7 +119,8 @@ for (const proto of [HTMLInputElement.prototype, HTMLTextAreaElement.prototype])
     ...native,
     get() {
       const text = native.get.call(this);
-      return this.type === 'password' ? text : swap(text);
+      // Sites that write back what they read (React) would get "everythin" as a typo while the "g" is still coming.
+      return this.type === 'password' || /thin$/i.test(text) ? text : swap(text);
     },
   });
 }
@@ -148,8 +149,10 @@ function press(el, key, code) {
   el.dispatchEvent(new KeyboardEvent('keyup', init));
 }
 
+// Calculators that read keyCode expect the number pad's codes; a character code would mean another key ("." is Delete).
+const CODES = { '*': 106, '+': 107, '-': 109, '.': 110, '/': 111 };
 function type(el, text) {
-  for (const ch of text) press(el, ch, ch === '*' ? 106 : ch.toUpperCase().charCodeAt(0));
+  for (const ch of text) press(el, ch, CODES[ch] ?? ch.toUpperCase().charCodeAt(0));
 }
 
 // A math editor computes with what it holds, so it holds 42 and we only paint the words over those two digits.
@@ -320,7 +323,9 @@ function replaceHidden(el) {
   const { snap } = typed[hit.start];
   typed = [];
   // The words are in a normal field: nothing to do, the value getter handles it.
-  if (snap === undefined && editable(el) && find(shown(el))) return;
+  // Same if the site already rewrote the field with the 42 it read (but GeoGebra's field is not what you see).
+  if (snap === undefined && editable(el) &&
+    (find(shown(el)) || (!el.closest?.('.scrollableTextBox') && shown(el).endsWith(hit.value + tail)))) return;
   busy = true;
   if (snap !== undefined) {
     // Editors don't delete one character per key ("and" becomes an operator): erase until the old text is back.
