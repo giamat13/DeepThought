@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Thought: calculators that know the answer is 42</title>
+<meta name="description" content="A Chrome extension: write 'answer to life the universe and everything' in a calculator and it computes with 42.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2310142b'/><text x='32' y='43' font-size='30' font-family='monospace' text-anchor='middle' fill='%23ffd166'>42</text></svg>">
+<script src="content.js"></script>
+<style>
+  :root { --bg:#10142b; --card:#1b2142; --text:#eef0ff; --dim:#a9aecf; --gold:#ffd166; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 system-ui,"Segoe UI",sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:24px 20px 64px; }
+  h1 { font-size:clamp(2.4rem,9vw,4.2rem); margin:24px 0 0; line-height:1.1; }
+  h2 { font-size:1.3rem; margin:48px 0 12px; color:var(--gold); }
+  p.lead { color:var(--dim); font-size:1.2rem; }
+  .button { display:inline-block; background:var(--gold); color:var(--bg); font-weight:700; padding:14px 28px; border:0; border-radius:12px; text-decoration:none; }
+  .button:hover { filter:brightness(1.1); }
+  .card { background:var(--card); border-radius:14px; padding:18px 20px; }
+  input { width:100%; font:inherit; padding:12px 14px; border-radius:10px; border:2px solid var(--gold); background:var(--bg); color:var(--text); }
+  output { display:block; margin-top:10px; font-size:2rem; color:var(--gold); min-height:1.6em; direction:ltr; }
+  code { background:#0006; padding:2px 6px; border-radius:6px; direction:ltr; unicode-bidi:isolate; }
+  a { color:var(--gold); }
+  nav { text-align:end; }
+  nav button { background:none; border:1px solid var(--dim); color:var(--text); border-radius:8px; padding:4px 12px; cursor:pointer; font:inherit; }
+  html[lang=en] [lang=he], html[lang=he] [lang=en] { display:none !important; }
+  footer { margin-top:56px; color:var(--dim); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <nav><button type="button" id="language"><span lang="en">עברית</span><span lang="he">English</span></button></nav>
+
+  <h1>Deep Thought</h1>
+  <p class="lead" lang="en">A Chrome extension that teaches calculators the answer to life, the universe and everything. Keep the words, compute with 42.</p>
+  <p class="lead" lang="he">תוסף לכרום שמלמד מחשבונים את התשובה לחיים, ליקום ולכל השאר. המילים נשארות, והחישוב נעשה עם 42.</p>
+
+  <p>
+    <a class="button" href="https://github.com/GIAMAT13/42calc/archive/refs/heads/main.zip">
+      <span lang="en">Download the extension (ZIP)</span><span lang="he">הורדת התוסף (ZIP)</span>
+    </a>
+  </p>
+
+  <h2><span lang="en">Try it here</span><span lang="he">נסו כאן</span></h2>
+  <div class="card">
+    <label for="demo"><span lang="en">Write <code>answer to life the universe and everything + 1</code></span><span lang="he">כתבו <code>התשובה לחיים, ליקום ולכל השאר + 1</code></span></label>
+    <input id="demo" dir="auto" autocomplete="off" spellcheck="false">
+    <output id="result" for="demo" aria-live="polite"></output>
+  </div>
+
+  <h2><span lang="en">Install in one minute</span><span lang="he">התקנה בדקה</span></h2>
+  <ol class="card" lang="en">
+    <li>Download the ZIP and extract it.</li>
+    <li>Open <code>chrome://extensions</code> and turn on <b>Developer mode</b>.</li>
+    <li>Click <b>Load unpacked</b> and choose the extracted folder (<code>42calc-main</code>).</li>
+    <li>Reload any tab that was already open.</li>
+  </ol>
+  <ol class="card" lang="he">
+    <li>מורידים את קובץ ה-ZIP ומחלצים אותו.</li>
+    <li>פותחים את <code>chrome://extensions</code> ומדליקים <b>מצב מפתח</b> (Developer mode).</li>
+    <li>לוחצים על <b>Load unpacked</b> ובוחרים את התיקייה שחולצה (<code>42calc-main</code>).</li>
+    <li>מרעננים לשוניות שכבר היו פתוחות.</li>
+  </ol>
+
+  <h2><span lang="en">Where it works</span><span lang="he">איפה זה עובד</span></h2>
+  <ul class="card" lang="en">
+    <li><b>Desmos</b> (graphing and scientific): the words stay, the math uses 42.</li>
+    <li><b>GeoGebra</b>: the words turn into a visible 42.</li>
+    <li><b>Regular text fields</b>: the words stay, the page reads 42. This includes chats and search boxes.</li>
+    <li>Dozens of languages. Spaces, commas and hyphens don't matter; one typo per word is fine in English.</li>
+  </ul>
+  <ul class="card" lang="he">
+    <li><b>Desmos</b> (גרפי ומדעי): המילים נשארות, והחישוב עם 42.</li>
+    <li><b>GeoGebra</b>: המילים מתחלפות ב-42.</li>
+    <li><b>שדות טקסט רגילים</b>: המילים נשארות, והדף קורא 42. זה כולל צ'אטים ותיבות חיפוש.</li>
+    <li>עשרות שפות. רווחים, פסיקים ומקפים לא משנים, ובאנגלית מותרת שגיאת כתיב אחת בכל מילה.</li>
+  </ul>
+
+  <footer>
+    <span lang="en">Nothing is stored or sent anywhere. Open source (MIT):</span>
+    <span lang="he">שום דבר לא נשמר ולא נשלח. קוד פתוח (MIT):</span>
+    <a href="https://github.com/GIAMAT13/42calc">GitHub</a>
+  </footer>
+</main>
+<script>
+  const page = document.documentElement;
+  const setLanguage = lang => { page.lang = lang; page.dir = lang === 'he' ? 'rtl' : 'ltr'; };
+  if (navigator.language.startsWith('he')) setLanguage('he');
+  document.getElementById('language').onclick = () => setLanguage(page.lang === 'he' ? 'en' : 'he');
+
+  // content.js makes .value return 42 instead of the words.
+  const demo = document.getElementById('demo');
+  demo.oninput = () => {
+    const math = demo.value;
+    let answer = '';
+    if (/^[\d\s+\-*/().]+$/.test(math)) {
+      try { answer = Function('return ' + math)(); } catch { /* still typing */ }
+    }
+    document.getElementById('result').textContent = answer === '' ? '' : '= ' + answer;
+  };
+</script>
+</body>
+</html>

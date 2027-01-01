@@ -2,6 +2,8 @@
 
 A Chrome extension that turns **"answer to life the universe and everything"** into **42** as you type, so calculators can do math with it.
 
+**Website and download:** https://giamat13.github.io/42calc/
+
 ```
 answer to life the universe and everything +1     →  42 +1      (= 43)
 answer to life the universe and everything = 2x   →  42 = 2x    (x = 21)
@@ -10,7 +12,7 @@ answertolifetheuniverseandeverything              →  42
 
 Spaces, hyphens, underscores, commas, capital letters, a leading "the" / "ultimate", one typo per word and copied LaTeX (`\\ `, `\\operatorname{and}`) don't matter.
 
-Also in Hebrew, Arabic, Spanish, French, German, Italian, Portuguese and Russian, for example `התשובה לחיים, ליקום ולכל השאר` or `la respuesta a la vida, el universo y todo`. Typo tolerance is English only.
+It also understands Afrikaans, Albanian, Arabic, Belarusian, Bengali, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, Esperanto, Estonian, Filipino, Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Icelandic, Indonesian, Italian, Japanese, Korean, Latvian, Lithuanian, Malay, Norwegian, Persian, Polish, Portuguese, Romanian, Russian, Serbian, Slovak, Slovenian, Spanish, Swahili, Swedish, Tamil, Thai, Turkish, Ukrainian, Urdu, Vietnamese and Yiddish, for example `התשובה לחיים, ליקום ולכל השאר` or `生命宇宙和一切的答案`. Typo tolerance is English only. Languages typed through an input method (Chinese, Japanese, Korean) work in text fields and when pasted, not when typed into math editors. Corrections from native speakers are welcome.
 
 ## Install
 

@@ -1,5 +1,5 @@
 (() => {
-const S = '[\\s\\-_–—,.\\u0027\\u2019،~\\\\]*'; // anything people put (or don't) between the words, incl. LaTeX "\ "
+const S = '[\\s\\-_–—,.\\u0027\\u2019\\u200c;:!?؛،、，。・~\\\\]*'; // anything people put (or don't) between the words, incl. LaTeX "\ "
 // The word, or the word with one typo: a letter missing, wrong, extra or swapped with its neighbor.
 const typo = w => '(?:' + [w, ...[...w].flatMap((c, i) => [
   w.slice(0, i) + '[a-z]?' + w.slice(i + 1),
@@ -13,7 +13,7 @@ const LANGUAGES = [
     '(?:\\\\operatorname\\{and\\}|and|adn|nad|an|&|n)', typo('every') + S + typo('thing')],
   // Hebrew
   ['ה?תשובה', '(?:לשאלה' + S + '(?:הגדולה' + S + ')?(?:על|של)' + S + ')?(?:על' + S + '|של' + S + '|ל)?ה?חיים',
-    'ו?[לה]{0,2}יקום', 'ו(?:ל?כל' + S + '(?:השאר|דבר)|ל?הכל)'],
+    'ו?[לה]{0,2}יקום', '(?:ו' + S + ')?(?:ו?ל?כו?ל' + S + '(?:ה?שאר|ה?יתר|ה?דבר(?:ים)?)|ו?ל?הכו?ל)'],
   // Arabic
   ['(?:ال)?(?:[إا]جابة|جواب)', '(?:(?:على|عن)' + S + '(?:سؤال' + S + ')?)?(?:الحياة|للحياة)', '(?:و' + S + ')?الكون',
     '(?:و' + S + ')?كل', 'شي[ءئ]'],
@@ -33,7 +33,65 @@ const LANGUAGES = [
   ['ответ', 'на', '(?:главный' + S + 'вопрос' + S + ')?жизни', 'вселенной', 'и',
     'вс(?:его(?:' + S + '(?:такого|остального|прочего))?|[её])'],
 ];
-const PHRASE = new RegExp(LANGUAGES.map(words => words.join(S)).join('|'), 'i');
+// Plain sentences: words are split on spaces, "word?" is optional, and accents may be left out.
+const SENTENCES = [
+  'het? antwoord op het leven het universum en alles', // Dutch
+  'die? antwoord op die lewe die heelal en alles', // Afrikaans
+  'svaret på livet universum och allt(?:ing)?', // Swedish
+  'svaret på livet universet og alt(?:ing)?', // Norwegian, Danish
+  'svarið við lífinu alheiminum og öllu', // Icelandic
+  'vastaus elämään maailmankaikkeuteen ja kaikkeen', // Finnish
+  'vastus elule universumile ja kõigele', // Estonian
+  'atbilde uz dzīvību Visumu un visu', // Latvian
+  'atsakymas į gyvenimą visatą ir viską', // Lithuanian
+  'odpowiedź na pytanie? o? życie wszechświat i (?:całą resztę|wszystko)', // Polish
+  'odpověď na otázku? života vesmíru a (?:vůbec|všeho)', // Czech
+  'odpoveď na otázku? života vesmíru a všetkého', // Slovak
+  'odgovor na pitanje? života svemira i svega', // Croatian, Serbian
+  'odgovor na vprašanje? o? življenju vesolju in sploh vsem', // Slovenian
+  'a? válasz az életre a világmindenségre (?:meg|és) mindenre', // Hungarian
+  'răspunsul la viață univers și tot(?:ul)?', // Romanian
+  'përgjigja për jetën universin dhe gjithçka', // Albanian
+  'la? resposta a la vida l? univers i tot', // Catalan
+  'la? respondo al la vivo la universo kaj ĉio', // Esperanto
+  'hayat evren ve her şey(?:in|le ilgili)? cevabı', // Turkish
+  'jibu la maisha ulimwengu na kila kitu', // Swahili
+  'jawaban (?:atas|untuk) kehidupan alam semesta dan segalanya', // Indonesian
+  'jawapan (?:kepada|untuk) kehidupan alam semesta dan segalanya', // Malay
+  'sagot sa buhay sa? sansinukob at lahat', // Filipino
+  'câu trả lời cho sự? sống vũ trụ và (?:vạn vật|mọi thứ)', // Vietnamese
+  'η? απάντηση (?:στη|για τη) ζωή το σύμπαν και τα πάντα', // Greek
+  'відповідь на (?:головне|велике)? питання? життя всесвіту і (?:взагалі|всього)', // Ukrainian
+  'отговорът? на въпроса? за? живота вселената и всичко', // Bulgarian
+  'одговор на питање? живота свемира и свега', // Serbian
+  'адказ на пытанне? жыцця сусвету і ўсяго', // Belarusian
+  'דער? ענטפער צו לעבן דעם? אוניווערס און אלץ', // Yiddish
+  'پاسخ (?:به )?زندگی جهان و همه چیز', // Persian
+  'زندگی کائنات اور ہر چیز کا جواب', // Urdu
+  'जीवन ब्रह्मांड और (?:सब कुछ|हर चीज़?) का (?:उत्तर|जवाब)', // Hindi
+  'জীবন মহাবিশ্ব এবং সবকিছুর উত্তর', // Bengali
+  'வாழ்க்கை பிரபஞ்சம் மற்றும் எல்லாவற்றிற்கும் பதில்', // Tamil
+  'คำตอบ ของ? ชีวิต จักรวาล และ ทุก สิ่ง(?:ทุกอย่าง)?', // Thai
+  '(?:生命|人生) (?:、)? 宇宙 (?:そして)? (?:そして)?万物 (?:について)?の (?:究極の)? 答え', // Japanese
+  '(?:关于)? 生命 宇宙 (?:以及|和|与)? (?:任何事情|一切|万物) 的? (?:终极)? 答案', // Chinese
+  '(?:關於)? 生命 宇宙 (?:以及|和|與)? (?:任何事情|一切|萬物) 的? (?:終極)? 答案', // Traditional Chinese
+  '(?:삶|생명)과? 우주(?:와|,)? 그리고 모든 것에 대한 (?:해답|답)', // Korean
+];
+const accents = word => word.replace(/[\p{Script=Latin}\p{Script=Greek}]/gu, c => {
+  const base = c.normalize('NFD')[0];
+  return base === c ? c : '[' + c + base + ']';
+});
+const sentence = text => {
+  // Split on spaces that aren't inside (...) groups.
+  const words = text.match(/(?:\((?:[^()]|\([^()]*\))*\)|[^ ()])+/g);
+  return words.map((w, i) => {
+    const optional = w.endsWith('?') && !w.endsWith(')?');
+    if (w.endsWith(')?')) return i + 1 < words.length ? w + S : w;
+    const body = '(?:' + accents(optional ? w.slice(0, -1) : w) + ')';
+    return optional ? '(?:' + body + S + ')?' : body + (i + 1 < words.length ? S : '');
+  }).join('');
+};
+const PHRASE = new RegExp([...LANGUAGES.map(words => words.join(S)), ...SENTENCES.map(sentence)].join('|'), 'i');
 
 // "2answer..." means 2*42, not 242
 const answerFor = before => (/[\d)]\s*$/.test(before) ? '*42' : '42');
@@ -192,11 +250,11 @@ function editWords(e) {
 }
 
 addEventListener('keydown', e => {
-  if (!e.isTrusted || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!e.isTrusted || e.metaKey || ((e.ctrlKey || e.altKey) && !e.getModifierState('AltGraph'))) return;
   editWords(e);
   if (e.defaultPrevented) return;
   if (e.key === 'Backspace') return void typed.pop();
-  if (e.key === 'Shift' || e.key === 'CapsLock') return;
+  if (['Shift', 'CapsLock', 'AltGraph', 'Dead'].includes(e.key)) return;
   const el = target(e);
   clearTimeout(timer);
   if (e.key === 'Enter' || e.key === 'Tab') replaceHidden(el);
