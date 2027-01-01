@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Deep Thought",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "description": "Turns \"answer to life the universe and everything\" into 42 in online calculators.",
   "author": "GIAMAT13",
   "content_scripts": [

@@ -205,6 +205,13 @@ function paint(field) {
   }
 }
 
+// What's left of the cursor, which decides between 42 and *42.
+function leftOf(el) {
+  const field = mathField(el);
+  const cursor = field?.querySelector('[class*="mq-cursor"]');
+  return cursor ? prefix(field, cursor) : snapshot(el) ?? '';
+}
+
 function typeMasked(el, value, words) {
   const field = mathField(el);
   const before = new Set(field && pairs(field));
@@ -320,7 +327,7 @@ function replaceHidden(el) {
     for (let i = 0; i < (text.length - hit.start) * 2 && snapshot(el) !== snap && snapshot(el).length >= snap.length; i++) {
       press(el, 'Backspace', 8);
     }
-    typeMasked(el, answerFor(snap), hit.words);
+    typeMasked(el, answerFor(leftOf(el)), hit.words);
     type(el, tail);
   } else {
     // GeoGebra draws its own input (no words can be painted on it): erase them and leave a visible 42.
@@ -347,7 +354,7 @@ addEventListener('paste', e => {
   busy = true;
   for (let hit; (hit = find(text)); text = text.slice(hit.end)) {
     type(el, text.slice(0, hit.start));
-    typeMasked(el, answerFor(snapshot(el)), hit.words);
+    typeMasked(el, answerFor(leftOf(el)), hit.words);
   }
   type(el, text);
   busy = false;
